@@ -20,6 +20,12 @@ class AppointmentController extends Controller
      */
     public function store(Request $request)
     {
+        $request -> validate([
+            'cliente_nombre' => 'required|string',
+            'cliente_tlf' => 'required|unique:appointments,cliente_tlf|digits:9',
+            'dia_cita' => 'required|date|after_or_equal:today',
+            'hora_cita' => 'required'
+        ]);
         $nuevaCita = Appointment::create($request->all());
         return $nuevaCita;
     }
