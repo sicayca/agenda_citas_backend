@@ -14,12 +14,13 @@ return new class extends Migration
         Schema::create('appointments', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-            $table->string('cliente_nombre');
-            $table->string('cliente_tlf');
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('worker_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('service_id')->constrained()->onDelete('cascade');
             $table->date('dia_cita');
             $table->time('hora_cita');
-            $table->text('notas_internas')->nullable();
-            $table->enum('situacion', ['espera', 'validada', 'anulada'])->default('espera');
+            $table->text('observaciones')->nullable();
+            $table->string('estado')->default('pendiente');
         });
     }
 

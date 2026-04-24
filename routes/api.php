@@ -9,3 +9,5 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 Route::post('/citas', [AppointmentController::class, 'store']);
+Route::get('/citas', [AppointmentController::class, 'index']);
+Route::delete('/citas/{id}', [AppointmentController::class, 'destroy']);

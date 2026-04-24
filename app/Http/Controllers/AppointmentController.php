@@ -12,7 +12,8 @@ class AppointmentController extends Controller
      */
     public function index()
     {
-        //
+        $citas = Appointment::all();
+        return response()->json($citas);
     }
 
     /**
@@ -51,6 +52,11 @@ class AppointmentController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $cita = Appointment::find($id);
+        if (!$cita) {
+            return response()->json(['error' => 'La cita no existe'], 404);
+        }
+        $cita->delete();
+        return response()->json(['mensaje' => 'Cita cancelada correctamente'], 200);
     }
 }
