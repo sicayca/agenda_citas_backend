@@ -6,5 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class Worker extends Model
 {
-    //
+    protected $fillable = [
+        'nombre', 
+        'especialidad'
+    ];
+    
+    public function appointments()
+    {
+        return $this->hasMany(Appointment::class);
+    }
 }

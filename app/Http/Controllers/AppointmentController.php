@@ -21,14 +21,20 @@ class AppointmentController extends Controller
      */
     public function store(Request $request)
     {
-        $request -> validate([
-            'cliente_nombre' => 'required|string',
-            'cliente_tlf' => 'required|unique:appointments,cliente_tlf|digits:9',
-            'dia_cita' => 'required|date|after_or_equal:today',
-            'hora_cita' => 'required'
+        $validatedData = $request -> validate([
+            'user_id' => 'required|exists:users,id', 
+            'worker_id' => 'nullable|exists:workers,id', 
+            'service_id' => 'required|exists:services,id', 
+            'dia_cita' => 'required|date', 
+            'hora_cita' => 'required',
+            'observaciones' => 'nullable|string'
         ]);
-        $nuevaCita = Appointment::create($request->all());
-        return $nuevaCita;
+        
+        $appointment = Appointment::create($validatedData);
+        return response()->json([
+            'mensaje' => '¡Cita creada con éxito!',
+            'cita' => $appointment
+        ]);
     }
 
     /**
