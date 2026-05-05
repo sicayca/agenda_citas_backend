@@ -12,6 +12,7 @@ class Appointment extends Model
         'service_id', 
         'dia_cita', 
         'hora_cita', 
+        'hora_fin',
         'estado', 
         'observaciones'
     ];

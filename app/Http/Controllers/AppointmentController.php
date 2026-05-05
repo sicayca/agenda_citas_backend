@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Appointment;
+use App\Models\Service;
+use App\Models\Worker;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class AppointmentController extends Controller
@@ -29,6 +32,26 @@ class AppointmentController extends Controller
             'hora_cita' => 'required',
             'observaciones' => 'nullable|string'
         ]);
+
+        $service = Service::find($validatedData['service_id']);
+        $inicio = Carbon::parse($validatedData['hora_cita']);
+        $fin = $inicio->copy()->addMinutes($service->duracion_minutos);
+
+        $validatedData['hora_fin'] = $fin->format('H:i:s');
+
+        $solapamiento = Appointment::where('worker_id', $validatedData['worker_id'])
+        ->where('dia_cita', $validatedData['dia_cita'])
+        ->where(function($query) use ($inicio, $fin) {
+            $query->where('hora_cita', '<', $fin->format('H:i:s'))
+                  ->where('hora_fin', '>', $inicio->format('H:i:s'));
+        })
+        ->exists();
+
+        if ($solapamiento) {
+            return response()->json([
+                'message' => 'El peluquero ya tiene una cita.'
+            ]);
+        }
         
         $appointment = Appointment::create($validatedData);
         return response()->json([
