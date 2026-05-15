@@ -13,9 +13,13 @@ class AppointmentController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $citas = Appointment::all();
+        $user = $request->user();
+
+        $citas = Appointment::where('user_id', $user->id)
+            ->with(['service', 'worker']) 
+            ->get();
         return response()->json($citas);
     }
 
@@ -25,7 +29,6 @@ class AppointmentController extends Controller
     public function store(Request $request)
     {
         $validatedData = $request -> validate([
-            'user_id' => 'required|exists:users,id', 
             'worker_id' => 'nullable|exists:workers,id', 
             'service_id' => 'required|exists:services,id', 
             'dia_cita' => 'required|date', 
@@ -38,6 +41,8 @@ class AppointmentController extends Controller
         $fin = $inicio->copy()->addMinutes($service->duracion_minutos);
 
         $validatedData['hora_fin'] = $fin->format('H:i:s');
+
+        $validatedData['user_id'] = $request->user()->id;
 
         $solapamiento = Appointment::where('worker_id', $validatedData['worker_id'])
         ->where('dia_cita', $validatedData['dia_cita'])
