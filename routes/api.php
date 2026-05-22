@@ -3,6 +3,11 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AppointmentController;
+use App\Http\Controllers\WorkerController;
+use App\Http\Controllers\ServiceController;
+
+Route::get('/servicios', [ServiceController::class, 'index']);
+Route::get('/trabajadores', [WorkerController::class, 'index']);
 
 Route::middleware(['auth:sanctum'])->group(function () {
     
@@ -11,5 +16,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     });
     Route::get('/citas', [AppointmentController::class, 'index']);
     Route::post('/citas', [AppointmentController::class, 'store']);
-    
+    Route::delete('/citas/{id}', [AppointmentController::class, 'destroy']);
+    Route::get('/citas/ocupadas', [AppointmentController::class, 'horasOcupadas']);
 });
+

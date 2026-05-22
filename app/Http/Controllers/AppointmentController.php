@@ -31,7 +31,7 @@ class AppointmentController extends Controller
         $validatedData = $request -> validate([
             'worker_id' => 'nullable|exists:workers,id', 
             'service_id' => 'required|exists:services,id', 
-            'dia_cita' => 'required|date', 
+            'dia_cita' => 'required|date|after_or_equal:today', 
             'hora_cita' => 'required',
             'observaciones' => 'nullable|string'
         ]);
@@ -88,9 +88,21 @@ class AppointmentController extends Controller
     {
         $cita = Appointment::find($id);
         if (!$cita) {
-            return response()->json(['error' => 'La cita no existe'], 404);
+            return response()->json(['error' => 'La cita no existe']);
         }
         $cita->delete();
-        return response()->json(['mensaje' => 'Cita cancelada correctamente'], 200);
+        return response()->json(['mensaje' => 'Cita cancelada correctamente']);
+    }
+
+    public function horasOcupadas(Request $request)
+    {
+        $worker_id = $request->query('worker_id');
+        $dia = $request->query('dia_cita');
+
+        $citas = Appointment::where('worker_id', $worker_id)
+                            ->where('dia_cita', $dia)
+                            ->pluck('hora_cita');
+
+        return response()->json($citas);
     }
 }
