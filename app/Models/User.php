@@ -30,4 +30,10 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function worker()
+    {
+        // Un usuario tiene un perfil de trabajador
+        return $this->hasOne(Worker::class);
+    }
 }
