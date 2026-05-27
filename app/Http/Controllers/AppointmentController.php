@@ -46,8 +46,8 @@ class AppointmentController extends Controller
         // Bloquea la reserva si no cumple con la antelación mínima
         if ($fechaHoraCita->isBefore($margenMinimo)) {
             return response()->json([
-                'message' => 'Debes pedir la cita con al menos 2 horas de antelación. Por favor, elige otra hora.'
-            ]);
+                'error' => 'Debes pedir la cita con al menos 2 horas de antelación. Por favor, elige otra hora.'
+            ], 422); 
         }
 
         // Calcula la hora de finalización sumando la duración del servicio
@@ -69,8 +69,8 @@ class AppointmentController extends Controller
 
         if ($solapamientoCliente) {
             return response()->json([
-                'message' => 'Ya tienes otra cita reservada para ti en ese mismo horario.'
-            ]);
+                'error' => 'Ya tienes otra cita reservada para ti en ese mismo horario.'
+            ], 409); // <-- 409: Conflicto 
         }
 
         // Comprueba que el trabajador no tenga asignada otra cita en ese mismo bloque de tiempo
@@ -84,8 +84,8 @@ class AppointmentController extends Controller
 
         if ($solapamientoTrabajador) {
             return response()->json([
-                'message' => 'El peluquero ya tiene una cita en ese horario.'
-            ]); 
+                'error' => 'El peluquero ya tiene una cita en ese horario.'
+            ], 409); // <-- 409: Conflicto
         }
         
         // Almacena el registro final en la base de datos
@@ -118,34 +118,31 @@ class AppointmentController extends Controller
      */
     public function destroy(Request $request, string $id)
     {
-        
         $cita = Appointment::find($id);
         
         if (!$cita) {
-            return response()->json(['error' => 'La cita no existe']);
+            // Le añadimos un 404 (No encontrado)
+            return response()->json(['error' => 'La cita no existe'], 404);
         }
         
-        // Verifica que el usuario que intenta borrar sea el dueño real de la cita
         if ($cita->user_id !== $request->user()->id) {
-            return response()->json(['error' => 'No tienes permiso para cancelar esta cita']);
+            // Le añadimos un 403 (Prohibido)
+            return response()->json(['error' => 'No tienes permiso para cancelar esta cita'], 403);
         }
 
-        // Fusiona el día y la hora de la cita para que teng el formato.
         $fechaHoraCita = Carbon::parse($cita->dia_cita . ' ' . $cita->hora_cita);
-
-        // Calcula el momento límite, la hora actual más 24 horas exactas
         $limiteCancelacion = now()->addDay();
 
-        // Bloquea la cancelación si la cita ocurre antes de ese límite de 24 horas
         if ($fechaHoraCita < $limiteCancelacion) {
+            // Le añadimos un 422 (Entidad no procesable)
             return response()->json([
                 'error' => 'No se puede cancelar con menos de 24 horas de antelación. Por favor, contacta por teléfono.'
-            ]);
+            ], 422);
         }
 
-        // Ejecuta el borrado definitivo si el usuario supera todas las barreras
         $cita->delete();
         
+        // Este se queda sin número porque SÍ es un éxito (por defecto es 200 OK)
         return response()->json(['mensaje' => 'Cita cancelada correctamente']);
     }
 
