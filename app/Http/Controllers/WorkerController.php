@@ -41,4 +41,26 @@ class WorkerController extends Controller
             'trabajador' => $trabajador
         ]);
     }
+    public function destroy($id)
+    {
+        // Busca al barbero por su ID en la tabla workers
+        $worker = Worker::findOrFail($id);
+
+        // Cuenta si tiene citas pendientes asociadas para hoy o el futuro
+        $citasPendientes = $worker->citas()
+            ->where('estado', 'pendiente')
+            ->where('dia_cita', '>=', now()->toDateString())
+            ->count();
+
+        // Si tiene trabajo pendiente, bloquea el borrado con un error 422
+        if ($citasPendientes > 0) {
+            return response()->json([
+                'message' => 'No se puede dar de baja. Este barbero tiene ' . $citasPendientes . ' cita(s) futura(s) pendiente(s).'
+            ], 422);
+        }
+
+        $worker->delete();
+
+        return response()->json(['message' => 'Trabajador dado de baja correctamente.']);
+    }
 }

@@ -25,6 +25,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 Route::middleware(['auth:sanctum', CheckRole::class.':admin'])->group(function () {
     
     Route::post('/trabajadores', [WorkerController::class, 'store']);
+    Route::delete('/trabajadores/{id}', [WorkerController::class, 'destroy']);
     Route::get('/admin/citas', [AppointmentController::class, 'indexAdmin']);
     Route::put('/citas/{id}', [AppointmentController::class, 'update']); 
     
