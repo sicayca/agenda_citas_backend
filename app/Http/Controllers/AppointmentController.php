@@ -92,7 +92,7 @@ class AppointmentController extends Controller
         if ($solapamientoCliente) {
             return response()->json([
                 'error' => 'Ya tienes otra cita reservada para ti en ese mismo horario.'
-            ], 409); // <-- 409: Conflicto 
+            ], 409);  
         }
 
         // Comprueba que el trabajador no tenga asignada otra cita en ese mismo bloque de tiempo
@@ -107,7 +107,7 @@ class AppointmentController extends Controller
         if ($solapamientoTrabajador) {
             return response()->json([
                 'error' => 'El peluquero ya tiene una cita en ese horario.'
-            ], 409); // <-- 409: Conflicto
+            ], 409); 
         }
         
         // Almacena el registro final en la base de datos
@@ -206,7 +206,8 @@ class AppointmentController extends Controller
 
         $citas = Appointment::where('worker_id', $worker_id)
                             ->where('dia_cita', $dia)
-                            ->pluck('hora_cita');
+                            ->where('estado', '!=', 'cancelada') 
+                            ->get(['hora_cita', 'hora_fin']);
 
         return response()->json($citas);
     }

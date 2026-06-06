@@ -2,10 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Models\User;
 use App\Models\Service;
 use App\Models\Worker;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatosInicialesSeeder extends Seeder
 {
@@ -14,11 +16,17 @@ class DatosInicialesSeeder extends Seeder
      */
     public function run(): void
     {
-        Service::create(['nombre' => 'Corte de Pelo', 'duracion_minutos' => 30, 'precio' => 15.00]);
-        Service::create(['nombre' => 'Arreglo de Barba', 'duracion_minutos' => 20, 'precio' => 10.00]);
-        Service::create(['nombre' => 'Tinte', 'duracion_minutos' => 60, 'precio' => 25.00]);
+        User::create([
+            'name' => 'admin',
+            'email' => 'admin@barberapp.com',
+            'password' => Hash::make('12345678'), 
+            'rol' => 'admin'
+        ]);
 
-        Worker::create(['nombre' => 'Pedro', 'especialidad' => 'Barbería']);
-        Worker::create(['nombre' => 'Ana', 'especialidad' => 'Color']);
+        Service::create(['nombre' => 'Corte de Pelo', 'duracion_minutos' => 20, 'precio' => 15.00]);
+        Service::create(['nombre' => 'Arreglo de Barba', 'duracion_minutos' => 20, 'precio' => 10.00]);
+        Service::create(['nombre' => 'Tinte', 'duracion_minutos' => 20, 'precio' => 25.00]);
+
+    
     }
 }

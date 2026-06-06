@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Hash;
 class WorkerController extends Controller
 {
     public function index(){
-        return Worker::all();
+        return Worker::where('activo', true)->get();
     }
 
     public function store(Request $request)
@@ -41,13 +41,14 @@ class WorkerController extends Controller
             'trabajador' => $trabajador
         ]);
     }
+
     public function destroy($id)
     {
         // Busca al barbero por su ID en la tabla workers
         $worker = Worker::findOrFail($id);
 
         // Cuenta si tiene citas pendientes asociadas para hoy o el futuro
-        $citasPendientes = $worker->citas()
+        $citasPendientes = $worker->appointments()
             ->where('estado', 'pendiente')
             ->where('dia_cita', '>=', now()->toDateString())
             ->count();
@@ -59,7 +60,8 @@ class WorkerController extends Controller
             ], 422);
         }
 
-        $worker->delete();
+        $worker->activo = false;
+        $worker->save();
 
         return response()->json(['message' => 'Trabajador dado de baja correctamente.']);
     }

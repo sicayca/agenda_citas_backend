@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class Worker extends Model
 {
-    // use SoftDeletes;
     protected $fillable = [
         'nombre', 
         'especialidad'

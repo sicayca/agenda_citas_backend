@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('workers', function (Blueprint $table) {
-            $table->softDeletes();
+            $table->boolean('activo')->default(true)->after('especialidad');
         });
     }
 
@@ -22,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('workers', function (Blueprint $table) {
-            $table->dropSoftDeletes();
+            $table->dropColumn('activo');
         });
     }
 };
