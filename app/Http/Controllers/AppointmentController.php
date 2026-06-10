@@ -138,8 +138,6 @@ class AppointmentController extends Controller
             return response()->json(['error' => 'La cita no existe'], 404);
         }
 
-        // Validamos de forma flexible. Todo es opcional
-        // así que sirve tanto para cambiar el estado como para cambiar el día/hora.
         $validatedData = $request->validate([
             'worker_id' => 'nullable|exists:workers,id', 
             'service_id' => 'nullable|exists:services,id', 
@@ -149,7 +147,6 @@ class AppointmentController extends Controller
             'estado' => 'nullable|in:pendiente,completada,cancelada,no_asistido' 
         ]);
 
-        // Si el administrador cambia la hora o el servicio, recalculamos la hora de fin
         if (isset($validatedData['hora_cita']) || isset($validatedData['service_id'])) {
             $serviceId = $validatedData['service_id'] ?? $cita->service_id;
             $horaCita = $validatedData['hora_cita'] ?? $cita->hora_cita;
